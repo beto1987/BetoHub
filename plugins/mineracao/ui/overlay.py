@@ -58,7 +58,7 @@ class PainelOverlayMineracao(QWidget):
         c.ativoAlterado.connect(self._ao_ativo)
         c.status.connect(self._ao_status)
         c.pulso.connect(self._ao_pulso)
-        for sinal in (c.leituraNova, c.rochaNova, c.refinoAtualizado, c.opcoesAlteradas):
+        for sinal in (c.leituraNova, c.rochaNova, c.refinoAtualizado, c.precosAtualizados, c.opcoesAlteradas):
             sinal.connect(self.atualizar)
         self._ao_ativo(c.ativo)
         self._ao_status(*c.ultimo_status)
@@ -85,5 +85,5 @@ class PainelOverlayMineracao(QWidget):
         c = self.c
         quantas = max(1, int(c.opcoes.get("leituras_no_overlay", 3)))
         self.visor.setText(html_completo(c.rocha, c.historico(quantas), c.dados, c.loadout, c.refino,
-                                         int(c.opcoes["refinarias_mostradas"])))
+                                         int(c.opcoes["refinarias_mostradas"]), c.precos))
         self.rodape.setText(texto_nave(c.loadout))

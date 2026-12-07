@@ -66,6 +66,7 @@ class AbaMineracao(QWidget):
         c.leituraNova.connect(self._atualizar_leituras)
         c.rochaNova.connect(self._atualizar_leituras)
         c.refinoAtualizado.connect(self._atualizar_leituras)
+        c.precosAtualizados.connect(self._atualizar_leituras)
         c.opcoesAlteradas.connect(self._atualizar_areas)
         c.loadoutTrocado.connect(lambda: self.editor.definir(self.c.loadout))
         self._ao_ativo(c.ativo)
@@ -352,7 +353,7 @@ class AbaMineracao(QWidget):
         c = self.c
         historico = c.historico(50)
         quantas_ref = int(c.opcoes["refinarias_mostradas"])
-        self.visor.setText(html_completo(c.rocha, historico[:3], c.dados, c.loadout, c.refino, quantas_ref))
+        self.visor.setText(html_completo(c.rocha, historico[:3], c.dados, c.loadout, c.refino, quantas_ref, c.precos))
         self.tabela.setRowCount(len(historico))
         self._historico = historico
         for i, h in enumerate(historico):
@@ -370,4 +371,4 @@ class AbaMineracao(QWidget):
     def _mostrar_detalhe_historico(self, linha: int, *_a) -> None:
         if 0 <= linha < len(getattr(self, "_historico", [])):
             self.detalhe.setText(html_leitura(self._historico[linha]["results"], self.c.refino,
-                                              int(self.c.opcoes["refinarias_mostradas"])))
+                                              int(self.c.opcoes["refinarias_mostradas"]), self.c.precos))

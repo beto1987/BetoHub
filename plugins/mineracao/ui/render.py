@@ -10,6 +10,7 @@ from typing import Any
 
 from beto_hub.core import i18n
 from beto_hub.core.i18n import tr
+from ..logica.precos import TabelaPrecos
 from ..logica.quebra import DadosMineracao
 from ..logica.refino import TabelaRefino
 
@@ -23,6 +24,28 @@ OK, RUIM, ALERTA = "#4fd27f", "#e5484d", "#ff9e5e"
 
 def _n(v: float) -> str:
     return i18n.numero(v)
+
+
+def _compacto(v: float) -> str:
+    """2540 -> 2,5K ; 150000 -> 150K ; 1250000 -> 1,25M (separador do idioma)."""
+    def curto(x: float, casas: int) -> str:
+        t = i18n.numero(x, casas)
+        sep = i18n.separador_decimal()
+        return t.rstrip("0").rstrip(sep) if casas and sep in t else t
+
+    if v >= 1_000_000:
+        return curto(v / 1_000_000, 2) + "M"
+    if v >= 1_000:
+        return curto(v / 1_000, 1 if v < 100_000 else 0) + "K"
+    return i18n.numero(v)
+
+
+def _preco(s: dict[str, Any], precos: TabelaPrecos | None) -> str:
+    """" · 2,5K/SCU": preço médio de venda do mineral (só minério de nave)."""
+    if precos is None or s.get("category") != "Nave":
+        return ""
+    media = precos.media(str(s.get("name", "")))
+    return f" · {_compacto(media)}/SCU" if media else ""
 
 
 def _span(texto: str, cor: str, negrito: bool = False, tam: str = "") -> str:
@@ -91,7 +114,8 @@ def html_rocha(rocha: dict[str, Any], dados: DadosMineracao, lo: dict[str, Any])
     return "".join(p)
 
 
-def html_leitura(resultados: list, refino: TabelaRefino, quantas_refinarias: int = 3) -> str:
+def html_leitura(resultados: list, refino: TabelaRefino, quantas_refinarias: int = 3,
+                 precos: TabelaPrecos | None = None) -> str:
     p: list[str] = []
     for i, (valor, candidatos) in enumerate(resultados):
         if i:
@@ -109,6 +133,8 @@ def html_leitura(resultados: list, refino: TabelaRefino, quantas_refinarias: int
             if not c.get("likely", True):
                 extra += _span("  " + tr("(grupo grande?)"), ALERTA)
             tags = _span(f"   {escape(tr(str(s.get('rarity', ''))).upper())} · {escape(tr(str(s.get('category', ''))).upper())}", APAGADO)
+            if (preco := _preco(s, precos)):
+                tags += _span(preco, CIANO if j == 0 else APAGADO)
             if j == 0:
                 p.append(f"<div>{_span(f'▸ {c['count']}× ', AMBAR, True)}{_span(escape(s['name']), cor, True, '12pt')}{tags}{extra}</div>")
                 sec = s.get("secondary", "-")
@@ -140,7 +166,8 @@ def _html_refino(minerio: str, refino: TabelaRefino, quantas: int) -> str:
 
 
 def html_completo(rocha: dict | None, historico: list[dict[str, Any]], dados: DadosMineracao,
-                  lo: dict[str, Any], refino: TabelaRefino, quantas_refinarias: int = 3) -> str:
+                  lo: dict[str, Any], refino: TabelaRefino, quantas_refinarias: int = 3,
+                  precos: TabelaPrecos | None = None) -> str:
     """Rocha + leituras (a primeira em destaque, as outras como 'anterior')."""
     partes: list[str] = []
     if rocha:
@@ -148,7 +175,7 @@ def html_completo(rocha: dict | None, historico: list[dict[str, Any]], dados: Da
     for k, h in enumerate(historico):
         quando = str(h.get("momento", ""))[-8:]  # só a hora
         partes.append(_titulo(tr("ÚLTIMA LEITURA") if k == 0 else tr("ANTERIOR {n}", n=k), quando, k == 0))
-        partes.append(html_leitura(h["results"], refino, quantas_refinarias))
+        partes.append(html_leitura(h["results"], refino, quantas_refinarias, precos))
     if not partes:
         return (f"<div>{_span('◢ ' + tr('AGUARDANDO PING'), AMBAR, True)}</div>"
                 f"<div>{_span(tr('Dê um ping no jogo: a leitura aparece aqui.'), APAGADO)}</div>")

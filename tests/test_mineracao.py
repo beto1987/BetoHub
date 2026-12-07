@@ -122,3 +122,27 @@ def test_preprocessamento_gera_imagem_preto_e_branco():
     assert all(n == 0 for i, n in enumerate(hist) if i not in (0, 255))  # só preto e branco
     assert variacoes({"limiar": 140})[0] == ("lum", 140)
     assert len(variacoes({"limiar": 140})) == 7
+
+
+def test_preco_medio_de_venda_por_scu(assinaturas):
+    from plugins.mineracao.logica.precos import TabelaPrecos
+    from plugins.mineracao.ui.render import _compacto, html_leitura
+
+    precos = TabelaPrecos.de_uex([
+        {"commodity_name": "Aluminum", "price_sell": 2400},
+        {"commodity_name": "Aluminum", "price_sell": 2600},
+        {"commodity_name": "Aluminum", "price_sell": 0},          # terminal que não compra
+        {"commodity_name": "Aluminum (Ore)", "price_sell": 900},  # minério bruto fica de fora
+        {"commodity_name": "Quantainium", "price_sell": 150000},
+    ])
+    assert precos.media("Aluminum") == 2500
+    assert precos.media("Iron") is None
+    assert (_compacto(2500), _compacto(150000), _compacto(1250000), _compacto(800)) == ("2,5K", "150K", "1,25M", "800")
+
+    aluminio = next(s for s in assinaturas if s["name"] == "Aluminum")
+    html = html_leitura([(5 * aluminio["base"], identificar(5 * aluminio["base"], assinaturas))],
+                        TabelaRefino({}, "uex"), 0, precos)
+    assert "COMUM · NAVE" in html and " · 2,5K/SCU" in html
+    sem_precos = html_leitura([(5 * aluminio["base"], identificar(5 * aluminio["base"], assinaturas))],
+                              TabelaRefino({}, "uex"), 0)
+    assert "/SCU" not in sem_precos

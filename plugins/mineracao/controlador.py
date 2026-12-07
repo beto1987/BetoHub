@@ -20,6 +20,7 @@ from beto_hub.core.texto import chave_nome
 
 from .logica.identificacao import carregar_assinaturas, identificar
 from .logica.importacao import importar
+from .logica.precos import TabelaPrecos
 from .logica.quebra import DadosMineracao
 from .logica.refino import TabelaRefino
 from .leitor import LeitorScan
@@ -71,6 +72,7 @@ class ControladorMineracao(QObject):
     opcoesAlteradas = Signal()      # loadout/áreas/ajustes mudaram
     loadoutTrocado = Signal()       # nave trocada de fora (nave ativa da Frota)
     refinoAtualizado = Signal()
+    precosAtualizados = Signal()    # preço médio de venda dos minerais (UEX)
     _da_thread = Signal(str, object)
 
     def __init__(self, ctx: HubContext):
@@ -80,6 +82,7 @@ class ControladorMineracao(QObject):
         self.assinaturas = carregar_assinaturas(PASTA_DADOS / "signatures.json")
         self.dados = DadosMineracao(PASTA_DADOS / "mining_data.json")
         self.refino = TabelaRefino.de_arquivo(PASTA_DADOS / "refineries_reserva.json")
+        self.precos = TabelaPrecos()
         self.rocha: dict[str, Any] | None = None
         self.ultimo_status: tuple[str, str] = (tr("Iniciando…"), "ajuda")
 
@@ -97,6 +100,11 @@ class ControladorMineracao(QObject):
         self._timer_refino = QTimer(self, interval=6 * 3600 * 1000)
         self._timer_refino.timeout.connect(self.carregar_refino)
         self._timer_refino.start()
+
+        self.carregar_precos()
+        self._timer_precos = QTimer(self, interval=3600 * 1000)
+        self._timer_precos.timeout.connect(self.carregar_precos)
+        self._timer_precos.start()
 
     # ================================================================ opções
     def _ler_opcoes(self) -> dict[str, Any]:
@@ -253,6 +261,24 @@ class ControladorMineracao(QObject):
             self.refino = tabela
             self.log.info("Refino: %d minérios com dados da UEX", len(tabela))
             self.refinoAtualizado.emit()
+
+    # ================================================================ preços de venda (UEX)
+    def carregar_precos(self) -> None:
+        uex = self.ctx.servico("uex")
+        if uex is None:
+            return
+
+        def baixar() -> TabelaPrecos:  # roda numa thread de trabalho
+            return TabelaPrecos.de_uex(uex.precos_todos().dados or [])
+
+        self.ctx.workers.executar(baixar, ao_concluir=self._ao_precos,
+                                  ao_falhar=lambda e: self.log.warning("Preços da UEX indisponíveis: %s", e))
+
+    def _ao_precos(self, tabela: TabelaPrecos) -> None:
+        if len(tabela):
+            self.precos = tabela
+            self.log.info("Preços: média de venda de %d minerais da UEX", len(tabela))
+            self.precosAtualizados.emit()
 
     # ================================================================ importação
     def _importar_scanner_antigo(self) -> None:
