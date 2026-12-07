@@ -32,10 +32,13 @@ class DadosMineracao:
         return {"ship": nave, "lasers": [{"head": s["default_head"], "modules": []} for _ in range(s["lasers"])]}
 
     def cabecas_da_nave(self, nave: str) -> list[str]:
+        """Cabeças do tamanho da nave. "only" na nave restringe a lista; "ships" na
+        cabeça a deixa exclusiva dessas naves (ex.: Pitman só na Golem)."""
         s = self.naves[nave]
         if s.get("only"):
             return list(s["only"])
-        return [n for n, h in self.cabecas.items() if h["size"] == s["size"]]
+        return [n for n, h in self.cabecas.items()
+                if h["size"] == s["size"] and nave in h.get("ships", [nave])]
 
     def normalizar(self, lo: Loadout | None) -> Loadout:
         """Garante um loadout válido (nave conhecida, nº de lasers certo, cabeças compatíveis)."""

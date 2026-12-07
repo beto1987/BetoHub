@@ -1,5 +1,5 @@
 {
- "_info": "Dados de mineracao (patch 4.10). Fontes: aogaming.tools (cabecas de laser), star-citizen.wiki / grimhex.net (modulos), uexcorp.space (gadgets). power/resistance em multiplicadores: 1.5 = +50%, 0.85 = -15%. Edite se a CIG mudar algo.",
+ "_info": "Dados de mineracao (patch 4.10.3). Fontes: scminer.rocks (cabecas, modulos, gadgets), aogaming.tools. power/resistance em multiplicadores: 1.5 = +50%, 0.85 = -15%. 'ships' numa cabeca limita a quais naves ela serve. Edite se a CIG mudar algo.",
  "formula": "Potencia necessaria = (Massa / (1 - ResistenciaAjustada/100)) / 5. ResistenciaAjustada = resistencia da rocha x produto dos modificadores (cabeca, modulos, gadget).",
  "ships": {
   "Prospector": {
@@ -15,10 +15,7 @@
   "Golem": {
    "lasers": 1,
    "size": 1,
-   "default_head": "Pitman",
-   "only": [
-    "Pitman"
-   ]
+   "default_head": "Pitman"
   }
  },
  "heads": {
@@ -40,8 +37,8 @@
   },
   "Hofstede-S1": {
    "size": 1,
-   "min": 105,
-   "max": 2100,
+   "min": 130,
+   "max": 2600,
    "slots": 1,
    "resistance": 0.7,
    "instability": 1.1
@@ -53,6 +50,14 @@
    "slots": 2,
    "resistance": 1.1,
    "instability": 0.9
+  },
+  "Klein-S1": {
+   "size": 1,
+   "min": 624,
+   "max": 3120,
+   "slots": 0,
+   "resistance": 0.55,
+   "instability": 1.35
   },
   "Lancet MH1": {
    "size": 1,
@@ -68,7 +73,10 @@
    "max": 3900,
    "slots": 2,
    "resistance": 1.25,
-   "instability": 1.35
+   "instability": 1.35,
+   "ships": [
+    "Golem"
+   ]
   },
   "Arbor MH2": {
    "size": 2,
@@ -123,7 +131,7 @@
   "Surge": {
    "type": "ativo",
    "power": 1.5,
-   "resistance": 0.85,
+   "resistance": 0.84,
    "instability": 1.1
   },
   "Stampede": {
@@ -135,7 +143,7 @@
   "Brandt": {
    "type": "ativo",
    "power": 1.35,
-   "resistance": 1.15,
+   "resistance": 1.16,
    "instability": 1.0
   },
   "Rime": {
@@ -165,6 +173,12 @@
   "Torpid": {
    "type": "ativo",
    "power": 1.0,
+   "resistance": 1.0,
+   "instability": 1.0
+  },
+  "Clearcut": {
+   "type": "ativo",
+   "power": 1.15,
    "resistance": 1.0,
    "instability": 1.0
   },
@@ -242,19 +256,19 @@
   },
   "Vaux": {
    "type": "passivo",
-   "power": 1.0,
+   "power": 0.85,
    "resistance": 1.0,
    "instability": 1.0
   },
   "Vaux-C2": {
    "type": "passivo",
-   "power": 1.0,
+   "power": 0.9,
    "resistance": 1.0,
    "instability": 1.0
   },
   "Vaux-C3": {
    "type": "passivo",
-   "power": 1.0,
+   "power": 0.95,
    "resistance": 1.0,
    "instability": 1.0
   },
@@ -274,6 +288,18 @@
    "type": "passivo",
    "power": 1.0,
    "resistance": 1.0,
+   "instability": 1.0
+  },
+  "Deluge": {
+   "type": "passivo",
+   "power": 1.15,
+   "resistance": 0.84,
+   "instability": 1.0
+  },
+  "Overrun": {
+   "type": "passivo",
+   "power": 1.02,
+   "resistance": 0.75,
    "instability": 1.0
   }
  },

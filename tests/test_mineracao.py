@@ -56,6 +56,19 @@ def test_normalizar_loadout_invalido(dados):
     assert len(mole["lasers"]) == dados.naves["MOLE"]["lasers"]
 
 
+def test_golem_aceita_cabecas_tamanho_1_e_pitman_e_exclusiva(dados):
+    golem = dados.cabecas_da_nave("Golem")
+    assert "Pitman" in golem and "Helix I" in golem and "Klein-S1" in golem
+    assert "Arbor MH2" not in golem
+    assert "Pitman" not in dados.cabecas_da_nave("Prospector")
+    lo = dados.normalizar({"ship": "Golem", "lasers": [{"head": "Helix I", "modules": ["Surge", "Deluge"]}]})
+    assert lo["lasers"][0] == {"head": "Helix I", "modules": ["Surge", "Deluge"]}
+    # Pitman salva num Prospector volta para a cabeça padrão
+    assert dados.normalizar({"ship": "Prospector", "lasers": [{"head": "Pitman"}]})["lasers"][0]["head"] == "Arbor MH1"
+    # Klein-S1 não tem slot: módulos são descartados
+    assert dados.normalizar({"ship": "Golem", "lasers": [{"head": "Klein-S1", "modules": ["Surge"]}]})["lasers"][0]["modules"] == []
+
+
 def test_painel_da_rocha():
     palavras = [("MASS", 10, 10, 40, 12), ("15", 60, 10, 15, 12), ("824", 78, 10, 20, 12),
                 ("RESISTANCE", 10, 30, 80, 12), ("23%", 95, 30, 25, 12), ("EASY", 10, 50, 30, 12)]
