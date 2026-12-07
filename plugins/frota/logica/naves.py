@@ -14,8 +14,13 @@ from typing import Any, Iterable
 from beto_hub.core.i18n import N_, tr
 from beto_hub.core.texto import chave_nome
 
-# Partes do class_name que marcam entradas que não são naves de jogador
-_CLASSES_IGNORADAS = re.compile(r"_Display$|_Boarded|_TEMP_", re.I)
+# Partes do class_name que marcam entradas que não são naves de jogador.
+# Exceção: "_TEMP_Cargo"/"_TEMP_Medical"/"_TEMP_Refinery" são a Galaxy com cada módulo.
+_CLASSES_IGNORADAS = re.compile(r"_Display$|_Boarded|_TEMP_(?!(?:Cargo|Medical|Refinery)$)", re.I)
+_MODULO = re.compile(r"_TEMP_(Cargo|Medical|Refinery)$", re.I)
+MODULOS = {"cargo": N_("com módulo de carga"), "medical": N_("com módulo médico"),
+           "refinery": N_("com módulo de refino")}
+SEM_MODULO = N_("sem módulo")
 
 CARREIRAS = {
     "combat": N_("Combate"), "transporter": N_("Transporte"), "transport": N_("Transporte"),
@@ -223,8 +228,17 @@ def _mais_barato(precos: Any, campo: str) -> tuple[float, str] | None:
     return melhor
 
 
-def _sufixo(classe: str) -> str:
-    """Última parte do class_name para diferenciar variantes: "DRAK_Corsair_Exec_Military" -> "Military"."""
+def _sufixo(classe: str, modular: bool = False) -> str:
+    """Texto para diferenciar variantes com o mesmo nome.
+
+    Módulos da Galaxy: "com módulo de carga" / "sem módulo". Outras: última parte do
+    class_name ("DRAK_Corsair_Exec_Military" -> "Military").
+    """
+    m = _MODULO.search(classe)
+    if m:
+        return tr(MODULOS[m.group(1).lower()])
+    if modular:
+        return tr(SEM_MODULO)
     partes = [p for p in classe.split("_") if p]
     return partes[-1] if partes else ""
 
@@ -252,8 +266,9 @@ def fichas_de_wiki(linhas: Iterable[dict[str, Any]]) -> list[FichaNave]:
             unicas.setdefault(assinatura, f)
         variantes = list(unicas.values())
         if len(variantes) > 1:
+            modular = any(_MODULO.search(f.classe) for f in variantes)
             for f in variantes:
-                f.nome = f"{nome} ({_sufixo(f.classe)})"
+                f.nome = f"{nome} ({_sufixo(f.classe, modular)})"
         saida.extend(variantes)
 
     vistos: dict[str, int] = {}  # garantia final: nenhum nome repetido

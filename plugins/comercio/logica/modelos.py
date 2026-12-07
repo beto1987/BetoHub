@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any
+from dataclasses import dataclass, field, replace
+from typing import Any, Iterable
 
-from beto_hub.core.i18n import N_
+from beto_hub.core.i18n import N_, tr
+from beto_hub.core.texto import chave_nome
 
 
 def _int(v: Any, padrao: int = 0) -> int:
@@ -108,9 +109,12 @@ class Nave:
     nome: str
     fabricante: str
     scu: int
+    variante: str = ""  # em português (N_), traduzido só na tela: "com módulo de carga"
 
     @property
     def rotulo(self) -> str:
+        if self.variante:
+            return f"{self.nome} · {tr(self.variante)} ({self.scu} SCU)"
         return f"{self.nome} ({self.scu} SCU)"
 
     @classmethod
@@ -121,6 +125,41 @@ class Nave:
             fabricante=_txt(d.get("company_name")),
             scu=int(_float(d.get("scu")) or 0),
         )
+
+
+# Naves modulares: a UEX dá um SCU só (a Galaxy aparece com 468, que não bate com o jogo).
+# Valores da Star Citizen Wiki, extraídos do jogo (RSI_Galaxy e RSI_Galaxy_TEMP_Cargo).
+# Chave: chave_nome do nome da UEX. A primeira variante fica com o id da UEX; as outras
+# ganham ids negativos (-(id * 10 + posição)), estáveis para salvar na configuração.
+NAVES_MODULARES: dict[str, tuple[tuple[str, int], ...]] = {
+    "rsigalaxy": ((N_("sem módulo"), 64), (N_("com módulo de carga"), 720)),
+}
+
+
+def expandir_modulares(naves: Iterable[Nave]) -> list[Nave]:
+    """Troca cada nave modular por uma opção por módulo (com o SCU certo)."""
+    saida: list[Nave] = []
+    for n in naves:
+        variantes = NAVES_MODULARES.get(chave_nome(n.nome))
+        if not variantes:
+            saida.append(n)
+            continue
+        for i, (variante, scu) in enumerate(variantes):
+            saida.append(replace(n, id=n.id if i == 0 else -(n.id * 10 + i), scu=scu, variante=variante))
+    return saida
+
+
+def nave_da_frota(naves: Iterable[Nave], chaves: Iterable[str], carga_scu: float | None) -> Nave | None:
+    """Nave da lista que corresponde à nave ativa da Frota.
+
+    Pelo nome (chave_nome); entre variantes do mesmo nome (Galaxy com ou sem módulo
+    de carga), a de SCU igual ao da Frota.
+    """
+    chaves = set(chaves or [])
+    candidatas = [n for n in naves if chave_nome(n.nome) in chaves]
+    if not candidatas:
+        return None
+    return next((n for n in candidatas if carga_scu is not None and n.scu == int(carga_scu)), candidatas[0])
 
 
 @dataclass

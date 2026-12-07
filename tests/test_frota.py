@@ -182,3 +182,17 @@ def test_hangar_salvar_listar_editar_excluir(banco):
     assert repo.obter(a.id).notas == "seguro vitalício"
     repo.excluir(a.id)
     assert [n.nome for n in repo.listar()] == ["Arrow"]
+
+
+def test_galaxy_mostra_variantes_de_modulo():
+    linhas = [
+        nave_wiki("Galaxy", "RSI_Galaxy", "g0", game_name="RSI Galaxy", cargo_capacity=64),
+        nave_wiki("Galaxy", "RSI_Galaxy_TEMP_Cargo", "g1", game_name="RSI Galaxy", cargo_capacity=720),
+        nave_wiki("Galaxy", "RSI_Galaxy_TEMP_Medical", "g2", game_name="RSI Galaxy", cargo_capacity=68),
+        nave_wiki("Gladius", "AEGS_Gladius_TEMP_Mission", "x9"),  # outras _TEMP_ continuam fora
+    ]
+    fichas = {f.nome: f for f in fichas_de_wiki(linhas)}
+    assert set(fichas) == {"Galaxy (sem módulo)", "Galaxy (com módulo de carga)", "Galaxy (com módulo médico)"}
+    carga = fichas["Galaxy (com módulo de carga)"]
+    assert carga.carga_scu == 720 and chave_nome("RSI Galaxy") in carga.chaves
+    assert fichas["Galaxy (sem módulo)"].carga_scu == 64

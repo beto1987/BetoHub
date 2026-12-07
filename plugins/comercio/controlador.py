@@ -13,9 +13,8 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from beto_hub.core.i18n import tr
 from beto_hub.core.plugin_base import HubContext
-from beto_hub.core.texto import chave_nome
 
-from .logica.modelos import Nave, ParametrosBusca, Preco, Rota, Terminal
+from .logica.modelos import Nave, ParametrosBusca, Preco, Rota, Terminal, expandir_modulares, nave_da_frota
 from .logica.rotas import aplicar_distancias, calcular_rotas, ordenar
 
 # Opções do módulo em [modulos.comercio] (valores padrão)
@@ -116,8 +115,8 @@ class ControladorComercio(QObject):
             "terminais": {t.id: t for t in map(Terminal.de_uex, terminais.dados or []) if t.id},
             "precos": [p for p in map(Preco.de_uex, precos.dados or []) if p.id_terminal and p.id_mercadoria],
             "naves": sorted(
-                (n for n in map(Nave.de_uex, (naves.dados if naves else []) or []) if n.scu > 0),
-                key=lambda n: n.nome.lower(),
+                expandir_modulares(n for n in map(Nave.de_uex, (naves.dados if naves else []) or []) if n.scu > 0),
+                key=lambda n: (n.nome.lower(), n.id < 0),
             ),
             "resultado_precos": precos,
             "aviso": " ".join(a for a in (terminais.aviso, precos.aviso) if a),
@@ -162,8 +161,7 @@ class ControladorComercio(QObject):
         if not dados.get("carga_scu"):  # caça, ou nave de mineração (minério não é carga de comércio)
             self.ctx.log.info("Nave ativa %s não leva carga; Comércio mantém a nave atual", dados.get("nome"))
             return
-        chaves = set(dados.get("chaves") or [])
-        nave = next((n for n in self.naves if chave_nome(n.nome) in chaves), None)
+        nave = nave_da_frota(self.naves, dados.get("chaves") or [], dados.get("carga_scu"))
         if nave is None:
             self.ctx.log.info("Nave ativa %s não tem carga na UEX; Comércio mantém a nave atual", dados.get("nome"))
             return

@@ -128,3 +128,19 @@ def test_modelos_toleram_campos_ausentes():
     p = Preco.de_uex({"id_commodity": 1, "id_terminal": 7, "price_buy": None, "price_sell": "12.5"})
     assert p.compra is None and p.venda == 12.5 and p.estoque_compra is None
     assert Nave.de_uex({"id": 3, "name": "Freelancer", "scu": "66"}).rotulo == "Freelancer (66 SCU)"
+
+
+def test_galaxy_com_e_sem_modulo_de_carga():
+    from plugins.comercio.logica.modelos import expandir_modulares, nave_da_frota
+
+    uex = [Nave.de_uex({"id": 90, "name_full": "RSI Galaxy", "scu": 468}),
+           Nave.de_uex({"id": 3, "name_full": "Drake Cutter", "scu": 4})]
+    naves = expandir_modulares(uex)
+    galaxy = [n for n in naves if n.nome == "RSI Galaxy"]
+    assert [(n.id, n.scu) for n in galaxy] == [(90, 64), (-901, 720)]
+    assert galaxy[1].rotulo == "RSI Galaxy · com módulo de carga (720 SCU)"
+    assert any(n.nome == "Drake Cutter" and n.scu == 4 for n in naves)
+    # Nave ativa da Frota: a variante sai pelo SCU
+    assert nave_da_frota(naves, ["rsigalaxy", "galaxy"], 720).id == -901
+    assert nave_da_frota(naves, ["rsigalaxy"], 64).id == 90
+    assert nave_da_frota(naves, ["inexistente"], 10) is None
