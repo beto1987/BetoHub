@@ -6,6 +6,8 @@ Ao clicar num campo para preencher, a dica some; se você sair sem digitar, ela 
   o texto some ao clicar e volta se você sair sem escolher nada;
 - números com texto especial ("não informada") ou com valor zero: o conteúdo fica
   selecionado, então o que você digita substitui em vez de somar ("0" não precisa ser apagado).
+
+Também impede que o scroll do mouse troque a opção de uma lista (QComboBox) fechada.
 """
 
 from __future__ import annotations
@@ -43,11 +45,32 @@ def _campo_do_spin(spin: QAbstractSpinBox) -> QLineEdit | None:
     return spin.findChild(QLineEdit)
 
 
+def _scroll_em_lista_fechada(obj, evento) -> bool:
+    """Lista fechada não muda de opção com o scroll do mouse.
+
+    O evento é marcado como ignorado e bloqueado no combo, então o Qt o repassa ao
+    widget pai: a página continua rolando normalmente. Com a lista aberta, o scroll
+    vai para a lista e funciona como sempre.
+    """
+    combo = obj.parentWidget() if isinstance(obj, QLineEdit) else obj
+    if not isinstance(combo, QComboBox):
+        return False
+    try:
+        if combo.view().isVisible():
+            return False
+    except RuntimeError:
+        return False
+    evento.ignore()
+    return True
+
+
 class FiltroDicas(QObject):
     """Instale com `instalar_dicas_discretas(app)`."""
 
     def eventFilter(self, obj, evento):  # noqa: N802 (nome exigido pelo Qt)
         tipo = evento.type()
+        if tipo == QEvent.Wheel:
+            return _scroll_em_lista_fechada(obj, evento)
         if tipo not in (QEvent.FocusIn, QEvent.FocusOut):
             return False
         entrando = tipo == QEvent.FocusIn
