@@ -32,7 +32,7 @@ class PainelOverlayComercio(QWidget):
             rotulo.setTextFormat(Qt.RichText)
             rotulo.setWordWrap(True)
             moldura = QFrame()
-            moldura.setStyleSheet("QFrame { border-bottom: 1px solid #1e3a52; }")
+            moldura.setStyleSheet("QFrame { border-bottom: 1px solid #1E2E42; }")
             interno = QVBoxLayout(moldura)
             interno.setContentsMargins(0, 2, 0, 4)
             interno.addWidget(rotulo)
@@ -70,14 +70,14 @@ class PainelOverlayComercio(QWidget):
 
     @staticmethod
     def _html(posicao: int, r: Rota) -> str:
-        cor = fmt.CORES_RISCO.get(r.nivel_risco, "#d6e6f2")
+        cor = fmt.CORES_RISCO.get(r.nivel_risco, "#E6EDF3")
         dist = f"{fmt.decimal(r.distancia, 1)} Gm" if r.distancia is not None else "? Gm"
         return (
             f"<b>{posicao}. {r.mercadoria}</b> "
-            f"<span style='color:#4cd98a'>+{fmt.compacto(r.lucro)}</span> "
-            f"<span style='color:#7f98ad'>({fmt.inteiro(r.scu)} SCU)</span><br>"
-            f"<span style='color:#d6e6f2'>{r.origem.rotulo} → {r.destino.rotulo}</span><br>"
-            f"<span style='color:#7f98ad'>{dist} · </span>"
+            f"<span style='color:#10B981'>+{fmt.compacto(r.lucro)}</span> "
+            f"<span style='color:#7A8FA6'>({fmt.inteiro(r.scu)} SCU)</span><br>"
+            f"<span style='color:#E6EDF3'>{r.origem.rotulo} → {r.destino.rotulo}</span><br>"
+            f"<span style='color:#7A8FA6'>{dist} · </span>"
             f"<span style='color:{cor}'>{tr('risco {nota} ({nivel})', nota=r.risco, nivel=tr(r.nivel_risco))}</span>"
         )
 

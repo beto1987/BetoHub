@@ -34,4 +34,35 @@ def compacto(valor: float | None) -> str:
     return f"{sinal}{inteiro(v)}"
 
 
-CORES_RISCO = {"baixo": "#4cd98a", "médio": "#f5a623", "alto": "#ff5c5c"}
+# Mesmos tons do tema RSI (success / amber / danger)
+CORES_RISCO = {"baixo": "#10B981", "médio": "#F59E0B", "alto": "#EF4444"}
+
+
+def duracao(segundos: float | None) -> str:
+    """200 -> "3 min 20 s" ; 45 -> "45 s" ; 3900 -> "1 h 05 min"."""
+    if segundos is None:
+        return "—"
+    s = int(round(segundos))
+    if s < 60:
+        return f"{s} s"
+    if s < 3600:
+        return f"{s // 60} min {s % 60:02d} s"
+    return f"{s // 3600} h {(s % 3600) // 60:02d} min"
+
+
+# Siglas de fabricante como aparecem no jogo (o resto usa a primeira palavra).
+SIGLAS_FABRICANTE = {
+    "roberts space industries": "RSI", "musashi industrial & starflight concern": "MISC",
+    "musashi industrial and starflight concern": "MISC", "consolidated outland": "CNOU",
+    "crusader industries": "CRUS", "drake interplanetary": "DRAK", "anvil aerospace": "ANVL",
+    "aegis dynamics": "AEGS", "origin jumpworks": "ORIG", "argo astronautics": "ARGO",
+    "gatac manufacture": "GAMA", "greycat industrial": "GRIN", "kruger intergalactic": "KRIG",
+    "tumbril land systems": "TMBL", "esperia": "ESPR", "aopoa": "AOPP", "mirai": "MRAI", "banu": "BANU",
+}
+
+
+def sigla_fabricante(nome: str) -> str:
+    nome = (nome or "").strip()
+    if not nome:
+        return "—"
+    return SIGLAS_FABRICANTE.get(nome.lower(), nome.split()[0].upper()[:6])

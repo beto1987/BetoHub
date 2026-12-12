@@ -8,6 +8,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
 from PySide6.QtGui import QColor
 
 from beto_hub.core.i18n import N_, tr
+from beto_hub.ui.theme import CORES, fonte_mono
 from ..logica.modelos import Rota
 from . import formato as fmt
 
@@ -34,6 +35,17 @@ COLUNAS: list[Coluna] = [
 ]
 COL = {titulo: i for i, (titulo, *_resto) in enumerate(COLUNAS)}
 
+# Título curto no cabeçalho (a unidade vai na dica), para a matriz caber em 1280 px.
+TITULO_CURTO = {"Distância (Gm)": N_("Distância"), "Eficiência (aUEC/Gm)": N_("Eficiência")}
+
+_FONTE = []
+
+
+def _fonte_numeros():
+    if not _FONTE:
+        _FONTE.append(fonte_mono(9))
+    return _FONTE[0]
+
 
 class ModeloRotas(QAbstractTableModel):
     def __init__(self, parent=None):
@@ -57,6 +69,9 @@ class ModeloRotas(QAbstractTableModel):
 
     def headerData(self, secao, orientacao, papel=Qt.DisplayRole):  # noqa: N802
         if orientacao == Qt.Horizontal and papel == Qt.DisplayRole:
+            titulo = COLUNAS[secao][0]
+            return tr(TITULO_CURTO.get(titulo, titulo)).upper()
+        if orientacao == Qt.Horizontal and papel == Qt.ToolTipRole and COLUNAS[secao][0] in TITULO_CURTO:
             return tr(COLUNAS[secao][0])
         if orientacao == Qt.Vertical and papel == Qt.DisplayRole:
             return secao + 1
@@ -76,11 +91,17 @@ class ModeloRotas(QAbstractTableModel):
             return r
         if papel == Qt.TextAlignmentRole:
             return (Qt.AlignRight if direita else Qt.AlignLeft) | Qt.AlignVCenter
+        if papel == Qt.FontRole and direita:
+            return _fonte_numeros()  # números alinhados (algarismos de largura fixa)
         if papel == Qt.ForegroundRole:
             if titulo == "Risco":
-                return QColor(fmt.CORES_RISCO.get(r.nivel_risco, "#d6e6f2"))
+                return QColor(fmt.CORES_RISCO.get(r.nivel_risco, CORES["texto"]))
             if titulo == "Lucro":
-                return QColor("#4cd98a")
+                return QColor(CORES["ok"])
+            if titulo == "Mercadoria":
+                return QColor(CORES["texto"])
+            if titulo in ("Origem", "Destino"):
+                return QColor(CORES["texto_suave"])
         if papel == Qt.ToolTipRole:
             if titulo == "Origem":
                 return tr("{local}\n({tipo}) · compra a {preco} aUEC/SCU", local=r.origem.descricao,

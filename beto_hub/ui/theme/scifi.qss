@@ -1,87 +1,130 @@
 /* =====================================================================
-   StarHub — tema escuro sci-fi
-   As cores entre chaves duplas (ex.: {{acento}}) são trocadas pelo
-   theme.py, então dá para ajustar a paleta num lugar só.
+   StarHub — tema RSI (Roberts Space Industries)
+   As chaves duplas (ex.: {{acento}}) são trocadas por theme/__init__.py.
+   Cantos chanfrados, retículas e a grade tática são pintados pelos
+   widgets de beto_hub/ui/widgets/rsi.py (o QSS não tem clip-path).
+   Nada aqui usa border-radius: a geometria é reta de propósito.
    ===================================================================== */
 
+/* A família base ({{fonte}}) vem de app.setFont: sem font-family aqui,
+   para não sobrescrever as fontes mono/título dadas por setFont. */
 * {
-    font-family: "{{fonte}}";
-    font-size: 10pt;
     color: {{texto}};
     outline: none;
 }
 
-QMainWindow, QDialog, QWidget#Fundo {
-    background-color: {{fundo}};
-}
+QMainWindow, QDialog { background-color: {{fundo}}; }
 
 QToolTip {
-    background-color: {{painel2}};
+    background-color: {{casco}};
     color: {{texto}};
-    border: 1px solid {{acento}};
-    padding: 4px 6px;
+    border: 1px solid {{borda_viva}};
+    border-left: 2px solid {{acento}};
+    padding: 5px 8px;
+    font-size: 12px;
 }
 
-/* ---------- Cabeçalho ---------- */
+/* ---------- Barra de sistema (menu) ---------- */
+QMenuBar {
+    background-color: {{fundo}};
+    border-bottom: 1px solid {{borda}};
+    padding: 0 6px;
+    font-size: 12px;
+}
+QMenuBar::item { padding: 4px 10px; background: transparent; color: {{texto_suave}}; }
+QMenuBar::item:selected { color: {{acento}}; background-color: {{elevado}}; }
+QMenu { background-color: {{casco}}; border: 1px solid {{borda_viva}}; padding: 4px; }
+QMenu::item { padding: 5px 24px 5px 22px; }
+QMenu::item:selected { background-color: {{elevado}}; color: {{acento}}; }
+QMenu::separator { height: 1px; background: {{borda}}; margin: 4px 8px; }
+QMenu::indicator { width: 10px; height: 10px; border: 1px solid {{borda_viva}}; margin-left: 6px; }
+QMenu::indicator:checked { background: {{acento}}; border-color: {{acento}}; }
+
+QLabel#TelemetriaApi, QLabel#TelemetriaUniverso {
+    font-family: "{{fonte_mono}}";
+    font-size: 11px;
+    color: {{texto_suave}};
+    padding: 0 6px;
+}
+QLabel#TelemetriaUniverso { color: {{acento}}; }
+
+/* ---------- Faixa da marca ---------- */
 QFrame#Cabecalho {
-    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-        stop:0 {{painel2}}, stop:0.6 {{fundo}}, stop:1 {{fundo}});
+    background-color: {{casco}};
     border-bottom: 1px solid {{borda}};
 }
-QLabel#CabecalhoSubtitulo {
-    color: {{acento}};
-    font-size: 8pt;
-    letter-spacing: 4px;
-}
 QLabel#CabecalhoTitulo {
+    font-family: "{{fonte_titulo}}";
+    font-size: 19px;
+    font-weight: 700;
     color: {{texto}};
-    font-size: 18pt;
-    font-weight: 600;
-    letter-spacing: 6px;
 }
-QLabel#CabecalhoVersao { color: {{texto_suave}}; font-size: 8pt; }
+QLabel#CabecalhoVersao {
+    font-family: "{{fonte_mono}}";
+    font-size: 10px;
+    color: {{acento}};
+    border: 1px solid {{borda_viva}};
+    background-color: {{fundo}};
+    padding: 2px 6px;
+}
+QLabel#PilulaTelemetria {
+    font-family: "{{fonte_mono}}";
+    font-size: 11px;
+    color: {{texto_suave}};
+    border: 1px solid {{borda}};
+    border-left: 2px solid {{ok}};
+    background-color: {{fundo}};
+    padding: 5px 10px;
+}
 
-/* ---------- Abas ---------- */
+/* ---------- Abas internas (as da janela principal são pintadas) ---------- */
 QTabWidget::pane {
     border: 1px solid {{borda}};
-    border-top: 2px solid {{acento}};
+    border-top: 1px solid {{acento}};
     background-color: {{painel}};
     top: -1px;
 }
+QTabWidget#AbasPrincipais::pane {
+    border: none;
+    border-top: 1px solid {{borda_viva}};
+    background: transparent;
+    top: 0px;
+}
 QTabBar::tab {
-    background-color: {{fundo}};
+    background-color: {{casco}};
     color: {{texto_suave}};
     border: 1px solid {{borda}};
     border-bottom: none;
-    padding: 8px 18px;
+    padding: 6px 16px;
     margin-right: 2px;
-    letter-spacing: 2px;
-    min-width: 90px;
+    min-width: 80px;
 }
-QTabBar::tab:hover { color: {{texto}}; background-color: {{painel2}}; }
+QTabBar::tab:hover { color: {{texto}}; background-color: {{elevado}}; }
 QTabBar::tab:selected {
     color: {{acento}};
     background-color: {{painel}};
-    border-color: {{acento}};
-    font-weight: 600;
+    border-top: 1px solid {{acento}};
+    font-weight: 700;
 }
 
 /* ---------- Botões ---------- */
 QPushButton, QToolButton {
-    background-color: {{painel2}};
-    border: 1px solid {{borda}};
+    background-color: {{painel}};
+    border: 1px solid {{borda_viva}};
     padding: 6px 14px;
-    letter-spacing: 1px;
 }
-QPushButton:hover, QToolButton:hover { border-color: {{acento}}; color: {{acento}}; }
+QPushButton:hover, QToolButton:hover { border-color: {{acento}}; color: {{acento}}; background-color: {{elevado}}; }
 QPushButton:pressed, QToolButton:pressed { background-color: {{acento_escuro}}; }
-QPushButton:disabled { color: {{texto_suave}}; border-color: {{painel2}}; }
+QPushButton:checked { border-color: {{acento}}; color: {{acento}}; }
+QPushButton:disabled { color: {{apagado}}; border-color: {{borda}}; background-color: {{casco}}; }
 QPushButton[destaque="true"] {
-    background-color: {{acento_escuro}};
-    border-color: {{acento}};
-    color: {{acento}};
-    font-weight: 600;
+    background-color: {{laranja}};
+    border-color: {{laranja}};
+    color: {{fundo}};
+    font-weight: 700;
 }
+QPushButton[destaque="true"]:hover { background-color: #FF8A33; color: {{fundo}}; }
+QPushButton[destaque="true"]:disabled { background-color: {{casco}}; border-color: {{borda}}; color: {{apagado}}; }
 QPushButton[perigo="true"]:hover { border-color: {{perigo}}; color: {{perigo}}; }
 QToolButton#BotaoBarra {
     background: transparent;
@@ -92,106 +135,191 @@ QToolButton#BotaoBarra {
 QToolButton#BotaoBarra:hover { color: {{perigo}}; }
 
 /* ---------- Campos ---------- */
-QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit, QDateEdit, QDateTimeEdit, QTimeEdit {
     background-color: {{fundo}};
-    border: 1px solid {{borda}};
+    border: 1px solid {{borda_viva}};
     padding: 5px 7px;
     selection-background-color: {{acento_escuro}};
+    selection-color: {{texto}};
 }
+QSpinBox, QDoubleSpinBox { font-family: "{{fonte_mono}}"; }
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover { border-color: #3D5C82; }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
 QPlainTextEdit:focus, QTextEdit:focus { border-color: {{acento}}; }
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled { color: {{apagado}}; border-color: {{borda}}; }
 QLineEdit[capturando="true"] { border-color: {{alerta}}; color: {{alerta}}; }
 QLineEdit[erro="true"] { border-color: {{perigo}}; }
-QComboBox::drop-down { border: none; width: 20px; }
+QComboBox::drop-down { border: none; border-left: 1px solid {{borda}}; width: 20px; }
+QComboBox::down-arrow { image: url("{{pasta_tema}}/seta_baixo.svg"); width: 9px; height: 6px; }
+QComboBox::down-arrow:on { image: url("{{pasta_tema}}/seta_cima.svg"); }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url("{{pasta_tema}}/seta_cima.svg"); width: 8px; height: 5px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url("{{pasta_tema}}/seta_baixo.svg"); width: 8px; height: 5px; }
 QComboBox QAbstractItemView {
-    background-color: {{painel2}};
+    background-color: {{casco}};
     border: 1px solid {{acento}};
-    selection-background-color: {{acento_escuro}};
+    selection-background-color: {{elevado}};
+    selection-color: {{acento}};
+}
+QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    background: {{casco}};
+    border-left: 1px solid {{borda}};
+    width: 16px;
+}
+QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: {{elevado}}; }
+
+/* Sufixo/rotulagem dentro dos módulos */
+QLabel[papel="rotulo"] {
+    font-family: "{{fonte_titulo}}";
+    font-size: 11px;
+    font-weight: 600;
+    color: {{texto_suave}};
+}
+QLabel[papel="tag"] {
+    font-family: "{{fonte_mono}}";
+    font-size: 10px;
+    color: {{acento}};
+}
+QLabel[papel="metrica"] {
+    font-family: "{{fonte_mono}}";
+    font-size: 11px;
+    color: {{texto_suave}};
 }
 
 QCheckBox { spacing: 8px; }
 QCheckBox::indicator {
-    width: 14px; height: 14px;
-    border: 1px solid {{borda}};
+    width: 13px; height: 13px;
+    border: 1px solid {{borda_viva}};
     background-color: {{fundo}};
 }
 QCheckBox::indicator:hover { border-color: {{acento}}; }
 QCheckBox::indicator:checked { background-color: {{acento}}; border-color: {{acento}}; }
+QRadioButton::indicator { width: 12px; height: 12px; border: 1px solid {{borda_viva}}; background: {{fundo}}; }
+QRadioButton::indicator:checked { background: {{acento}}; border-color: {{acento}}; }
 
 QSlider::groove:horizontal { height: 4px; background: {{borda}}; }
 QSlider::sub-page:horizontal { background: {{acento}}; }
 QSlider::handle:horizontal {
     background: {{texto}};
     border: 1px solid {{acento}};
-    width: 10px; margin: -6px 0;
+    width: 8px; margin: -6px 0;
 }
+QProgressBar {
+    background: {{fundo}};
+    border: 1px solid {{borda_viva}};
+    text-align: center;
+    font-family: "{{fonte_mono}}";
+}
+QProgressBar::chunk { background: {{acento}}; }
 
 /* ---------- Agrupadores, listas, tabelas ---------- */
 QGroupBox {
+    background-color: {{painel}};
     border: 1px solid {{borda}};
-    margin-top: 18px;
-    padding: 10px 8px 8px 8px;
+    border-top: 1px solid {{borda_viva}};
+    margin-top: 20px;
+    padding: 12px 8px 8px 8px;
 }
 QGroupBox::title {
     subcontrol-origin: margin;
-    left: 10px;
+    left: 8px;
     padding: 3px 4px 0 4px;  /* espaço para acentos em maiúsculas (Á, É, Ê) */
+    font-family: "{{fonte_titulo}}";
+    font-weight: 700;
     color: {{acento}};
-    letter-spacing: 2px;
 }
-QListWidget, QTreeView, QTableView {
+QListWidget, QTreeView, QTableView, QListView {
     background-color: {{fundo}};
-    alternate-background-color: {{painel}};
+    alternate-background-color: #0A1119;
     border: 1px solid {{borda}};
     gridline-color: {{borda}};
-    selection-background-color: {{acento_escuro}};
+    selection-background-color: {{elevado}};
+    selection-color: {{texto}};
 }
+QTableView::item, QTreeView::item, QListWidget::item { padding: 0 6px; }
+QTableView::item:hover, QTreeView::item:hover, QListWidget::item:hover { background-color: #101A26; }
+QTableView::item:selected, QTreeView::item:selected, QListWidget::item:selected {
+    background-color: {{elevado}};
+    color: {{texto}};
+}
+QTableView QTableCornerButton::section { background-color: {{cabecalho_tabela}}; border: none; }
+QHeaderView { background-color: {{cabecalho_tabela}}; }
 QHeaderView::section {
-    background-color: {{painel2}};
+    background-color: {{cabecalho_tabela}};
     color: {{acento}};
     border: none;
     border-right: 1px solid {{borda}};
+    border-bottom: 1px solid {{borda_viva}};
+    padding: 6px 6px;
+    font-family: "{{fonte_titulo}}";
+    font-size: 11px;
+    font-weight: 600;
+}
+QHeaderView::section:hover { background-color: {{casco}}; }
+QHeaderView::section:vertical {
+    color: {{apagado}};
+    font-family: "{{fonte_mono}}";
+    font-size: 10px;
+    font-weight: 400;
+    padding: 0 6px;
     border-bottom: 1px solid {{borda}};
-    padding: 5px;
-    letter-spacing: 1px;
 }
 
 QScrollBar:vertical { background: {{fundo}}; width: 10px; margin: 0; }
 QScrollBar:horizontal { background: {{fundo}}; height: 10px; margin: 0; }
-QScrollBar::handle { background: {{borda}}; min-height: 24px; min-width: 24px; }
-QScrollBar::handle:hover { background: {{acento_escuro}}; }
+QScrollBar::handle { background: {{borda_viva}}; min-height: 24px; min-width: 24px; }
+QScrollBar::handle:hover { background: {{acento}}; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
-/* ---------- Menus e barra de status ---------- */
-QMenuBar { background-color: {{fundo}}; border-bottom: 1px solid {{borda}}; }
-QMenuBar::item { padding: 4px 10px; background: transparent; }
-QMenuBar::item:selected { color: {{acento}}; background-color: {{painel2}}; }
-QMenu { background-color: {{painel2}}; border: 1px solid {{borda}}; padding: 4px; }
-QMenu::item { padding: 5px 22px 5px 22px; }
-QMenu::item:selected { background-color: {{acento_escuro}}; color: {{acento}}; }
-QMenu::separator { height: 1px; background: {{borda}}; margin: 4px 8px; }
+QSplitter::handle { background: transparent; }
+QSplitter::handle:hover { background: {{borda_viva}}; }
 
-QStatusBar { background-color: {{fundo}}; border-top: 1px solid {{borda}}; color: {{texto_suave}}; }
-QStatusBar QLabel { color: {{texto_suave}}; padding: 0 8px; }
+/* ---------- Barra de status ---------- */
+QStatusBar {
+    background-color: {{casco}};
+    border-top: 1px solid {{borda}};
+    color: {{texto_suave}};
+    font-family: "{{fonte_mono}}";
+    font-size: 11px;
+}
+QStatusBar::item { border: none; }
+QStatusBar QLabel { color: {{texto_suave}}; padding: 0 8px; font-family: "{{fonte_mono}}"; font-size: 11px; }
 
 /* ---------- Textos auxiliares ---------- */
-QLabel[papel="ajuda"] { color: {{texto_suave}}; font-size: 9pt; }
-QLabel[papel="titulo"] { color: {{acento}}; font-size: 13pt; letter-spacing: 3px; }
-QLabel[papel="ok"] { color: {{ok}}; }
-QLabel[papel="erro"] { color: {{perigo}}; }
-QLabel[papel="alerta"] { color: {{alerta}}; }
+QLabel[papel="ajuda"] { color: {{texto_suave}}; font-size: 12px; }
+QLabel[papel="titulo"] {
+    font-family: "{{fonte_titulo}}";
+    color: {{acento}};
+    font-size: 17px;
+    font-weight: 700;
+}
+QLabel[papel="ok"] { color: {{ok}}; font-size: 12px; }
+QLabel[papel="erro"] { color: {{perigo}}; font-size: 12px; }
+QLabel[papel="alerta"] { color: {{alerta}}; font-size: 12px; }
 
 /* ---------- Overlay ---------- */
 QFrame#OverlayMoldura {
-    background-color: rgba(7, 11, 18, 235);
-    border: 1px solid {{acento}};
+    background-color: rgba(6, 10, 15, 235);
+    border: 1px solid {{borda_viva}};
+    border-top: 2px solid {{acento}};
 }
 QFrame#OverlayBarra {
-    background-color: rgba(18, 29, 43, 240);
+    background-color: rgba(10, 16, 23, 240);
     border-bottom: 1px solid {{borda}};
 }
-QLabel#OverlayTitulo { color: {{acento}}; font-size: 8pt; letter-spacing: 3px; font-weight: 600; }
-QLabel#OverlayAvisoClique { color: {{alerta}}; font-size: 8pt; letter-spacing: 2px; font-weight: 600; padding-right: 6px; }
+QLabel#OverlayTitulo {
+    font-family: "{{fonte_titulo}}";
+    color: {{acento}};
+    font-size: 11px;
+    font-weight: 700;
+}
+QLabel#OverlayAvisoClique {
+    font-family: "{{fonte_titulo}}";
+    color: {{laranja}};
+    font-size: 11px;
+    font-weight: 700;
+    padding-right: 6px;
+}
 QTabWidget#OverlayAbas::pane { border: none; border-top: 1px solid {{acento}}; background: transparent; }
-QTabWidget#OverlayAbas QTabBar::tab { padding: 4px 10px; min-width: 50px; font-size: 8pt; }
+QTabWidget#OverlayAbas QTabBar::tab { padding: 4px 10px; min-width: 50px; font-size: 11px; }

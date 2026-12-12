@@ -8,10 +8,10 @@ from beto_hub.core import i18n
 from beto_hub.core.i18n import tr
 from ..logica.eventos import ABANDONADO, ATIVO, CONCLUIDO, DESATIVADO, FALHOU, SEM_FIM
 
-CORES_STATUS = {ATIVO: "#35c8f5", CONCLUIDO: "#4cd98a", FALHOU: "#ff5c5c", ABANDONADO: "#f5a623",
-                DESATIVADO: "#7f98ad", SEM_FIM: "#7f98ad"}
-COR_SUAVE = "#7f98ad"
-COR_TEXTO = "#d6e6f2"
+CORES_STATUS = {ATIVO: "#4CC9F0", CONCLUIDO: "#10B981", FALHOU: "#EF4444", ABANDONADO: "#F59E0B",
+                DESATIVADO: "#7A8FA6", SEM_FIM: "#7A8FA6"}
+COR_SUAVE = "#7A8FA6"
+COR_TEXTO = "#E6EDF3"
 
 
 def numero(v: float | None) -> str:

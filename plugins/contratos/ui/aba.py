@@ -215,16 +215,16 @@ class AbaContratos(QWidget):
             linhas.append([(data_hora(c.encerrado_em), None), (tr(c.tipo), None), (c.rotulo, None),
                            (tr(NOMES_STATUS.get(c.status, c.status)), cor), (duracao(c.duracao_s), None),
                            (numero(c.recompensa) if c.recompensa else "—", None),
-                           ("✔" if c.registrado_log else "", "#4cd98a")])
+                           ("✔" if c.registrado_log else "", "#10B981")])
         self.historico.preencher(hist, linhas)
 
         r = resumo(hist)
         taxa = "—" if r["taxa"] is None else f"{r['taxa'] * 100:.0f}%"
-        recompensas = (f"{numero(r['recompensas'])} aUEC <span style='color:#7f98ad'>"
+        recompensas = (f"{numero(r['recompensas'])} aUEC <span style='color:#7A8FA6'>"
                        + tr("(em {n} de {total} concluídos)", n=r["com_recompensa"], total=r["concluidos"]) + "</span>")
-        cinza = "<span style='color:#7f98ad'>{}</span>"
+        cinza = "<span style='color:#7A8FA6'>{}</span>"
         self.resumo.setText(
             f"{cinza.format(tr('Contratos:'))} <b>{r['total']}</b> &nbsp;·&nbsp; "
-            f"{cinza.format(tr('Concluídos:'))} <b style='color:#4cd98a'>{r['concluidos']}</b> &nbsp;·&nbsp; "
+            f"{cinza.format(tr('Concluídos:'))} <b style='color:#10B981'>{r['concluidos']}</b> &nbsp;·&nbsp; "
             f"{cinza.format(tr('Taxa de sucesso:'))} <b>{taxa}</b> &nbsp;·&nbsp; "
             f"{cinza.format(tr('Recompensas informadas:'))} <b>{recompensas}</b>")

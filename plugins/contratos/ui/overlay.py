@@ -56,14 +56,14 @@ class PainelOverlayContratos(QWidget):
         blocos = []
         rota = self._rota_pendente({c.missao for c in ativos})
         if rota and rota.trechos:
-            blocos.append(f"<div style='color:#4cd98a; font-weight:600;'>{tr('ROTA DE ENTREGAS')}</div>"
+            blocos.append(f"<div style='color:#10B981; font-weight:600;'>{tr('ROTA DE ENTREGAS')}</div>"
                           f"<div style='margin-bottom:10px;'>{html_rota(rota, compacto=True)}</div>")
         for c in ativos[:8]:
             feitos, total = c.progresso
             progresso = f" · {feitos}/{total}" if total else ""
             blocos.append(
                 f"<div style='margin-bottom:8px;'>"
-                f"<div style='color:#35c8f5; font-weight:600;'>{html.escape(c.rotulo)}</div>"
+                f"<div style='color:#4CC9F0; font-weight:600;'>{html.escape(c.rotulo)}</div>"
                 f"<div style='color:{COR_SUAVE}; font-size:8pt;'>{tr(c.tipo)}{progresso} · {tr('há {tempo}', tempo=duracao(c.duracao_s))}</div>"
                 f"{html_objetivos(c, limite=6)}</div>")
         self.texto.setText("".join(blocos))

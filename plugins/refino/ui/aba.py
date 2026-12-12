@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 COLUNAS = [N_("Status"), N_("Refinaria"), N_("Minérios"), N_("Método"), N_("Pronto às"), N_("Falta"), N_("Custo"),
            N_("Lucro estimado"), N_("Notas")]
-CORES = {ANDAMENTO: "#35c8f5", PRONTO: "#4cd98a", RETIRADO: "#7f98ad"}
+CORES = {ANDAMENTO: "#4CC9F0", PRONTO: "#10B981", RETIRADO: "#7A8FA6"}
 
 
 def abrir_novo_pedido(c: "ControladorRefino", parent=None) -> None:
@@ -110,11 +110,11 @@ class AbaRefino(QWidget):
             for col, texto in enumerate(valores):
                 item = QTableWidgetItem(texto)
                 if col == 0:
-                    item.setForeground(QColor(CORES.get(p.status, "#d6e6f2")))
+                    item.setForeground(QColor(CORES.get(p.status, "#E6EDF3")))
                 if col in (6, 7):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 if col == 7 and lucro is not None:
-                    item.setForeground(QColor("#4cd98a" if lucro >= 0 else "#ff5c5c"))
+                    item.setForeground(QColor("#10B981" if lucro >= 0 else "#EF4444"))
                     item.setToolTip(tr("Valor estimado do refinado menos o custo do refino."))
                 self.tabela.setItem(linha, col, item)
         self._atualizar_contagem()

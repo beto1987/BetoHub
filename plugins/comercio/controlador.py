@@ -90,6 +90,11 @@ class ControladorComercio(QObject):
         if chaves & {"api.uex_url", "api.uex_token"}:
             self.carregar_dados(forcar=True)
 
+    @property
+    def baixando(self) -> bool:
+        """True enquanto os preços estão sendo baixados da UEX."""
+        return self._baixando
+
     # ------------------------------------------------------------ dados
     def carregar_dados(self, forcar: bool = False) -> None:
         if self.uex is None:
@@ -99,6 +104,7 @@ class ControladorComercio(QObject):
             return
         self._baixando = True
         self.ocupado.emit(True)
+        self._telemetria("sincronizando")
         self.status.emit(tr("Atualizando preços na UEX…"), "ajuda")
         self.ctx.workers.executar(self._baixar, forcar, ao_concluir=self._ao_baixar, ao_falhar=self._ao_falhar_download)
 
@@ -130,6 +136,7 @@ class ControladorComercio(QObject):
             self.naves = r["naves"]
             self._aplicar_nave_ativa()
         self.precos_obtidos_em = r["resultado_precos"].obtido_em
+        self._telemetria("online")
         self._emitir_status_precos(r["aviso"])
         self.dadosAtualizados.emit()
         if self._ultima_busca:  # mantém a tabela e o overlay em dia
@@ -138,7 +145,13 @@ class ControladorComercio(QObject):
     def _ao_falhar_download(self, erro: Exception) -> None:
         self._baixando = False
         self.ocupado.emit(False)
+        self._telemetria("offline")
         self.status.emit(tr("Não foi possível obter os preços: {erro}", erro=erro), "erro")
+
+    def _telemetria(self, estado: str) -> None:
+        """Informa o cabeçalho do Hub: estado da API UEX e quantos preços/terminais há."""
+        self.ctx.eventos.publicar("hub.telemetria", {
+            "estado": estado, "precos": len(self.precos), "terminais": len(self.terminais)})
 
     def _emitir_status_precos(self, aviso: str = "", extra: str = "") -> None:
         if self.precos_obtidos_em is None:
@@ -181,7 +194,7 @@ class ControladorComercio(QObject):
     # ------------------------------------------------------------ rotas
     def buscar(self, params: ParametrosBusca) -> None:
         if not self.precos:
-            self.status.emit(tr("Ainda sem preços. Clique em \"Atualizar preços\"."), "alerta")
+            self.status.emit(tr("Ainda sem preços. Clique em \"Atualizar preços UEX\"."), "alerta")
             return
         self._ultima_busca = params
         if self._buscando:

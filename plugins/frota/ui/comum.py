@@ -7,9 +7,9 @@ from PySide6.QtWidgets import QComboBox, QCompleter
 
 from ..logica.naves import FichaNave
 
-COR_OK = "#4cd98a"
-COR_ACENTO = "#35c8f5"
-COR_SUAVE = "#7f98ad"
+COR_OK = "#10B981"
+COR_ACENTO = "#4CC9F0"
+COR_SUAVE = "#7A8FA6"
 
 
 def combo_pesquisavel(combo: QComboBox) -> None:

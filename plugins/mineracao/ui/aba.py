@@ -273,7 +273,7 @@ class AbaMineracao(QWidget):
         for rot in (self.img_bruta, self.img_proc):
             rot.setAlignment(Qt.AlignCenter)
             rot.setMinimumHeight(120)
-            rot.setStyleSheet("border: 1px solid #1e3a52;")
+            rot.setStyleSheet("border: 1px solid #1E2E42;")
             imagens.addWidget(rot)
         v.addLayout(imagens)
         self.saida_teste = QPlainTextEdit()

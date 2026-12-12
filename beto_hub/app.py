@@ -132,6 +132,10 @@ class HubApp(QObject):
         self.eventos = BarramentoEventos()
         self.workers = GerenciadorTarefas()
         self.banco.migrar("nucleo", MIGRACOES_NUCLEO)
+        # Telemetria do cabeçalho (estado da API UEX, preços, terminais). Assinado antes dos
+        # plugins porque o Comércio já publica no setup, antes de a janela existir.
+        self._telemetria: dict = {}
+        self.eventos.assinar("hub.telemetria", self._ao_telemetria)
         self.cache_api = CacheAPI(self.banco)
         # Serviços compartilhados, acessíveis pelos módulos via ctx.servico("nome")
         self.servicos: dict = {
@@ -149,6 +153,8 @@ class HubApp(QObject):
         self.plugins = carregador.carregar_todos(self._criar_contexto, self.banco.migrar)
         self._montar_overlay()
         self.janela = JanelaPrincipal(self)
+        if self._telemetria:
+            self.janela.atualizar_telemetria(self._telemetria)
 
         # 7) atalhos e reações a mudanças de configuração
         self.atalhos = GerenciadorAtalhos()
@@ -247,6 +253,11 @@ class HubApp(QObject):
             DialogoConfiguracoes(self, self.janela).exec()
         finally:
             self.atalhos.pausar(False)
+
+    def _ao_telemetria(self, dados) -> None:
+        self._telemetria.update(dados or {})
+        if hasattr(self, "janela"):
+            self.janela.atualizar_telemetria(self._telemetria)
 
     def _mostrar_aba(self, id_modulo) -> None:
         self.mostrar_janela()

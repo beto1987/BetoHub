@@ -15,10 +15,10 @@ from ..logica.quebra import DadosMineracao
 from ..logica.refino import TabelaRefino
 
 COR_RARIDADE = {
-    "Lendario": "#ffc247", "Epico": "#c58cff", "Raro": "#5ad8f5", "Incomum": "#7ee0a1",
+    "Lendario": "#ffc247", "Epico": "#c58cff", "Raro": "#4CC9F0", "Incomum": "#7ee0a1",
     "Comum": "#c9ced6", "Gema": "#ff7aa8", "Salvage": "#f4a261",
 }
-AMBAR, CIANO, TEXTO, APAGADO = "#f2a93b", "#5ad8f5", "#d9dee6", "#7f8a97"
+AMBAR, CIANO, TEXTO, APAGADO = "#F59E0B", "#4CC9F0", "#d9dee6", "#7A8FA6"
 OK, RUIM, ALERTA = "#4fd27f", "#e5484d", "#ff9e5e"
 
 

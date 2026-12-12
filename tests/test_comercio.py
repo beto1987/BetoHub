@@ -144,3 +144,23 @@ def test_galaxy_com_e_sem_modulo_de_carga():
     assert nave_da_frota(naves, ["rsigalaxy", "galaxy"], 720).id == -901
     assert nave_da_frota(naves, ["rsigalaxy"], 64).id == 90
     assert nave_da_frota(naves, ["inexistente"], 10) is None
+
+
+# ---------------------------------------------------------------- inspetor de rota
+def test_tempo_salto_quantum_estimado():
+    from plugins.comercio.logica.quantum import PREPARO_S, tempo_salto
+    assert tempo_salto(None) is None
+    assert tempo_salto(0) == PREPARO_S
+    assert tempo_salto(40, velocidade_gm_s=0.2, preparo_s=10) == 210
+
+
+def test_duracao_e_sigla_do_fabricante():
+    from plugins.comercio.ui import formato as fmt
+    assert fmt.duracao(None) == "—"
+    assert fmt.duracao(45) == "45 s"
+    assert fmt.duracao(210) == "3 min 30 s"
+    assert fmt.duracao(3900) == "1 h 05 min"
+    assert fmt.sigla_fabricante("Roberts Space Industries") == "RSI"
+    assert fmt.sigla_fabricante("Musashi Industrial & Starflight Concern") == "MISC"
+    assert fmt.sigla_fabricante("Banu Souli") == "BANU"
+    assert fmt.sigla_fabricante("") == "—"

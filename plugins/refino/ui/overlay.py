@@ -48,8 +48,8 @@ class PainelOverlayRefino(QWidget):
         if not prontos:
             self.prontos.setText("")
             return
-        linhas = [f"<div style='color:#4cd98a; font-weight:600;'>✔ {tr('PRONTO PARA RETIRAR')}</div>"]
+        linhas = [f"<div style='color:#10B981; font-weight:600;'>✔ {tr('PRONTO PARA RETIRAR')}</div>"]
         for p in prontos[:6]:
             nomes = ", ".join(i.get("nome", "?") for i in p.itens)
-            linhas.append(f"<div style='color:#d6e6f2;'>▸ {nomes} <span style='color:#7f98ad'>· {p.refinaria}</span></div>")
+            linhas.append(f"<div style='color:#E6EDF3;'>▸ {nomes} <span style='color:#7A8FA6'>· {p.refinaria}</span></div>")
         self.prontos.setText("".join(linhas))

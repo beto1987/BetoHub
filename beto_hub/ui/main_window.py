@@ -7,16 +7,18 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QUrl, Qt
 from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QTabWidget,
-    QVBoxLayout, QWidget,
+    QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from beto_hub.core import i18n
 from beto_hub.core.i18n import tr
 from .. import NOME_APP, __version__
 from ..core import paths
 from ..core.logging_setup import obter_logger
 from ..core.plugin_loader import ERRO, OK
+from .theme import fonte_titulo
 from .widgets import PainelEmConstrucao, PainelErroPlugin
+from .widgets.rsi import AbasChanfradas, BotaoChanfrado, EmblemaRSI, FundoTatico, IndicadorPulso
 
 if TYPE_CHECKING:
     from ..app import HubApp
@@ -31,17 +33,18 @@ class JanelaPrincipal(QMainWindow):
         self.setWindowTitle(NOME_APP)
         self.setMinimumSize(900, 560)
 
-        central = QWidget()
-        central.setObjectName("Fundo")
+        central = FundoTatico()  # void + grade tática de 32 px + scanlines
         layout = QVBoxLayout(central)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self._criar_cabecalho())
 
         self.abas = QTabWidget()
+        self.abas.setObjectName("AbasPrincipais")
+        self.abas.setTabBar(AbasChanfradas())
         self.abas.setDocumentMode(False)
         conteudo = QVBoxLayout()
-        conteudo.setContentsMargins(10, 10, 10, 6)
+        conteudo.setContentsMargins(12, 8, 12, 8)
         conteudo.addWidget(self.abas)
         layout.addLayout(conteudo, 1)
         self.setCentralWidget(central)
@@ -53,36 +56,58 @@ class JanelaPrincipal(QMainWindow):
 
     # ------------------------------------------------------------ montagem
     def _criar_cabecalho(self) -> QFrame:
+        """Faixa da marca: emblema, título e versão; telemetria e comandos à direita."""
         cab = QFrame()
         cab.setObjectName("Cabecalho")
-        cab.setFixedHeight(70)
+        cab.setFixedHeight(62)
         linha = QHBoxLayout(cab)
-        linha.setContentsMargins(18, 8, 14, 8)
+        linha.setContentsMargins(16, 8, 14, 8)
+        linha.setSpacing(12)
 
-        textos = QVBoxLayout()
-        textos.setSpacing(0)
-        sub = QLabel("STAR CITIZEN")
-        sub.setObjectName("CabecalhoSubtitulo")
-        titulo = QLabel("STARHUB")
+        linha.addWidget(EmblemaRSI(38))
+        titulo = QLabel("STAR CITIZEN <span style='color:#4A5B6E'>//</span> "
+                        "<span style='color:#4CC9F0'>STARHUB</span>")
         titulo.setObjectName("CabecalhoTitulo")
-        textos.addWidget(sub)
-        textos.addWidget(titulo)
-        linha.addLayout(textos)
-
-        versao = QLabel(f"v{__version__}")
+        titulo.setFont(fonte_titulo(14.5, espaco=20))
+        linha.addWidget(titulo)
+        versao = QLabel(f"SYS.VER {__version__}")
         versao.setObjectName("CabecalhoVersao")
-        linha.addWidget(versao, 0, Qt.AlignBottom)
+        linha.addWidget(versao, 0, Qt.AlignVCenter)
         linha.addStretch(1)
 
-        self.botao_overlay = QPushButton(tr("OVERLAY"))
+        self.pilula = QLabel()
+        self.pilula.setObjectName("PilulaTelemetria")
+        self.pilula.hide()  # aparece quando algum módulo informa preços/terminais
+        linha.addWidget(self.pilula, 0, Qt.AlignVCenter)
+
+        self.botao_overlay = BotaoChanfrado(tr("OVERLAY IN-GAME"))
         self.botao_overlay.setCheckable(True)
         self.botao_overlay.setToolTip(tr("Mostrar/esconder o overlay"))
         self.botao_overlay.clicked.connect(self.hub.alternar_overlay)
-        botao_config = QPushButton(tr("CONFIGURAÇÕES"))
+        botao_config = BotaoChanfrado(tr("CONFIGURAÇÕES"))
         botao_config.clicked.connect(self.hub.abrir_configuracoes)
         linha.addWidget(self.botao_overlay)
         linha.addWidget(botao_config)
         return cab
+
+    def _criar_telemetria_menu(self) -> None:
+        """Lado direito da barra de sistema: status da API UEX e universo."""
+        caixa = QWidget(self.menuBar())  # com pai: o PySide não apaga ao sair do método
+        linha = QHBoxLayout(caixa)
+        linha.setContentsMargins(0, 0, 8, 0)
+        linha.setSpacing(4)
+        self.pulso_api = IndicadorPulso("alerta")
+        self.rotulo_api = QLabel(tr("UEX CORP API: {estado}", estado=tr("CONECTANDO")))
+        self.rotulo_api.setObjectName("TelemetriaApi")
+        separador = QLabel("│")
+        separador.setStyleSheet("color: #1E2E42;")
+        self.rotulo_universo = QLabel("STANTON // PU LIVE")
+        self.rotulo_universo.setObjectName("TelemetriaUniverso")
+        linha.addWidget(self.pulso_api)
+        linha.addWidget(self.rotulo_api)
+        linha.addWidget(separador)
+        linha.addWidget(self.rotulo_universo)
+        self.menuBar().setCornerWidget(caixa, Qt.TopRightCorner)
 
     def _criar_menus(self) -> None:
         barra = self.menuBar()
@@ -103,6 +128,7 @@ class JanelaPrincipal(QMainWindow):
 
         ajuda = barra.addMenu(tr("A&juda"))
         self._acao(ajuda, tr("Sobre"), self._sobre)
+        self._criar_telemetria_menu()
 
     def _acao(self, menu, texto, funcao, atalho: QKeySequence | None = None) -> QAction:
         acao = QAction(texto, self)
@@ -114,9 +140,14 @@ class JanelaPrincipal(QMainWindow):
 
     def _criar_status(self) -> None:
         status = self.statusBar()
-        self.rotulo_overlay = QLabel()
+        status.setSizeGripEnabled(False)
+        dica = QLabel(tr("Clique no título de uma coluna para ordenar (de novo para inverter)."))
+        status.addWidget(dica, 1)
         self.rotulo_atalho = QLabel()
+        self.pulso_overlay = IndicadorPulso("apagado")
+        self.rotulo_overlay = QLabel()
         status.addPermanentWidget(self.rotulo_atalho)
+        status.addPermanentWidget(self.pulso_overlay)
         status.addPermanentWidget(self.rotulo_overlay)
 
     def selecionar_aba(self, id_modulo: str) -> None:
@@ -152,12 +183,31 @@ class JanelaPrincipal(QMainWindow):
         self.botao_overlay.setChecked(overlay_visivel)
         self.acao_clique.setChecked(clique_atravessa)
         estado = tr("visível") if overlay_visivel else tr("oculto")
+        etiqueta = " · ".join(t for t in ((atalho_overlay or "").upper(), estado.upper()) if t)
+        self.botao_overlay.definir_etiqueta(etiqueta, "ok" if overlay_visivel else "texto_suave")
         if clique_atravessa:
             estado += " · " + tr("clique atravessa")
-        self.rotulo_overlay.setText(tr("Overlay: {estado}", estado=estado))
+        self.rotulo_overlay.setText(tr("Overlay: {estado}", estado=estado).upper())
+        self.pulso_overlay.definir_cor("ok" if overlay_visivel else "apagado")
         self.rotulo_atalho.setText(tr(
-            "Atalhos — overlay: {overlay} · clique: {clique}",
-            overlay=atalho_overlay or tr("desativado"), clique=atalho_clique or tr("desativado")))
+            "OVERLAY: {overlay} • CLIQUE: {clique}",
+            overlay=(atalho_overlay or tr("desativado")).upper(), clique=(atalho_clique or tr("desativado")).upper()))
+
+    def atualizar_telemetria(self, dados: dict) -> None:
+        """Recebe o evento hub.telemetria: estado da API UEX, contagens e sistema."""
+        estado = str(dados.get("estado", ""))
+        textos = {"online": (tr("ONLINE"), "ok"), "sincronizando": (tr("SINCRONIZANDO"), "acento"),
+                  "offline": (tr("OFFLINE"), "perigo")}
+        texto, cor = textos.get(estado, (tr("CONECTANDO"), "alerta"))
+        self.rotulo_api.setText(tr("UEX CORP API: {estado}", estado=texto))
+        self.pulso_api.definir_cor(cor)
+        sistema = str(dados.get("sistema") or "")
+        self.rotulo_universo.setText(f"{(sistema or tr('TODOS OS SISTEMAS')).upper()} // PU LIVE")
+        precos, terminais = dados.get("precos"), dados.get("terminais")
+        if precos and terminais:
+            self.pilula.setText(tr("{precos} PREÇOS • {terminais} TERMINAIS",
+                                   precos=i18n.numero(precos), terminais=i18n.numero(terminais)))
+            self.pilula.show()
 
     def mensagem(self, texto: str, ms: int = 5000) -> None:
         self.statusBar().showMessage(texto, ms)

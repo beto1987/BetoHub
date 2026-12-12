@@ -81,7 +81,7 @@ class ModeloLog(QAbstractTableModel):
         if papel == Qt.TextAlignmentRole and col in ("SCU", "Compra/SCU", "Venda/SCU", "Investimento", "Lucro"):
             return Qt.AlignRight | Qt.AlignVCenter
         if papel == Qt.ForegroundRole and col == "Lucro" and comercio:
-            return QColor("#4cd98a" if e.lucro >= 0 else "#ff5c5c")
+            return QColor("#10B981" if e.lucro >= 0 else "#EF4444")
         if papel == Qt.ToolTipRole and col == "Notas" and e.notas:
             return e.notas
         if papel == Qt.ToolTipRole and col == "Investimento" and e.tipo == TIPO_REFINO:
@@ -222,7 +222,7 @@ class DialogoEntrada(QDialog):
             inv = self.scu.value() * self.compra.value()
             rec = self.scu.value() * self.venda.value()
         lucro = rec - inv
-        cor = "#4cd98a" if lucro >= 0 else "#ff5c5c"
+        cor = "#10B981" if lucro >= 0 else "#EF4444"
         self.calculo.setText(
             tr("investimento {investimento} · receita {receita}", investimento=_n(inv), receita=_n(rec)) + " · "
             + f"<b style='color:{cor}'>" + tr("lucro {lucro} aUEC", lucro=_n(lucro)) + "</b>"
@@ -274,13 +274,13 @@ class AbaLog(QWidget):
                                              ("lucro_medio", tr("LUCRO MÉDIO / OPERAÇÃO")),
                                              ("melhor", tr("MELHOR OPERAÇÃO")))):
             cartao = QFrame()
-            cartao.setStyleSheet("QFrame { border: 1px solid #1e3a52; background: #0d1520; }")
+            cartao.setStyleSheet("QFrame { border: 1px solid #1E2E42; background: #0E1620; }")
             interno = QVBoxLayout(cartao)
             rotulo = QLabel(titulo)
             rotulo.setProperty("papel", "ajuda")
             rotulo.setStyleSheet("border: none;")
             valor = QLabel("—")
-            valor.setStyleSheet("border: none; font-size: 15pt; color: #35c8f5;")
+            valor.setStyleSheet("border: none; font-size: 15pt; color: #4CC9F0;")
             valor.setTextFormat(Qt.RichText)
             interno.addWidget(rotulo)
             interno.addWidget(valor)
@@ -347,16 +347,16 @@ class AbaLog(QWidget):
             return
         self.modelo.definir(entradas)
         r = self.repo.resumo(entradas)
-        cor = "#4cd98a" if r["lucro_total"] >= 0 else "#ff5c5c"
+        cor = "#10B981" if r["lucro_total"] >= 0 else "#EF4444"
         self.cartoes["operacoes"].setText(
-            f"{r['operacoes']}  <span style='font-size:9pt;color:#7f98ad'>"
+            f"{r['operacoes']}  <span style='font-size:9pt;color:#7A8FA6'>"
             + tr("{viagens} viagens · {refinos} refinos · {contratos} contratos", viagens=r["viagens"],
                  refinos=r["refinos"], contratos=r["contratos"]) + "</span>")
         self.cartoes["lucro_total"].setText(f"<span style='color:{cor}'>{_n(r['lucro_total'])}</span>")
         self.cartoes["lucro_medio"].setText(_n(r["lucro_medio"]))
         m = r["melhor"]
         self.cartoes["melhor"].setText(
-            f"{_n(m.lucro)} <span style='font-size:9pt;color:#7f98ad'>{m.resumo}</span>" if m else "—"
+            f"{_n(m.lucro)} <span style='font-size:9pt;color:#7A8FA6'>{m.resumo}</span>" if m else "—"
         )
         self._ao_selecionar()
 

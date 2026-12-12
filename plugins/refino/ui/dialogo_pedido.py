@@ -232,7 +232,7 @@ class DialogoPedido(QDialog):
         self._estimativas = self.c.estimar(id_terminal, itens) if itens else []
         self.tabela.setRowCount(len(self._estimativas))
         for linha, e in enumerate(self._estimativas):
-            lucro_cor = None if e.lucro is None else QColor("#4cd98a" if e.lucro >= 0 else "#ff5c5c")
+            lucro_cor = None if e.lucro is None else QColor("#10B981" if e.lucro >= 0 else "#EF4444")
             celulas = [
                 e.metodo.nome,
                 f"{_n(e.refinado_scu, 2)} SCU" if e.refinado_scu is not None else "—",

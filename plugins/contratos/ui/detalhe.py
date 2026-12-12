@@ -19,7 +19,7 @@ from .comum import COR_SUAVE, COR_TEXTO, CORES_STATUS, data_hora, duracao
 if TYPE_CHECKING:
     from ..controlador import ControladorContratos
 
-SIMBOLOS = {OBJ_FEITO: ("✔", "#4cd98a"), OBJ_CANCELADO: ("✕", COR_SUAVE)}
+SIMBOLOS = {OBJ_FEITO: ("✔", "#10B981"), OBJ_CANCELADO: ("✕", COR_SUAVE)}
 
 
 def html_objetivos(c: Contrato, limite: int = 12) -> str:

@@ -52,7 +52,7 @@ class PainelOverlayMineracao(QWidget):
         layout.addWidget(rolagem, 1)
 
         self.rodape = QLabel()
-        self.rodape.setStyleSheet("color: #f2a93b; font-size: 8pt;")
+        self.rodape.setStyleSheet("color: #F59E0B; font-size: 8pt;")
         layout.addWidget(self.rodape)
 
         c.ativoAlterado.connect(self._ao_ativo)
@@ -68,18 +68,18 @@ class PainelOverlayMineracao(QWidget):
         self.botao.setText("⏸ " + tr("PAUSAR") if ativo else "▶ " + tr("LIGAR"))
         self.botao.setProperty("destaque", "false" if ativo else "true")
         repolir(self.botao)
-        self.indicador.setStyleSheet("color: #7f8a97;")
+        self.indicador.setStyleSheet("color: #7A8FA6;")
 
     def _ao_status(self, texto: str, papel: str) -> None:
         self.status.setText(texto)
         self.status.setProperty("papel", papel)
         repolir(self.status)
         if papel != "ok":
-            self.indicador.setStyleSheet("color: #7f8a97;")
+            self.indicador.setStyleSheet("color: #7A8FA6;")
 
     def _ao_pulso(self) -> None:
         self._pisca = not self._pisca
-        self.indicador.setStyleSheet(f"color: {'#5ad8f5' if self._pisca else '#2a6f80'};")
+        self.indicador.setStyleSheet(f"color: {'#4CC9F0' if self._pisca else '#2E4766'};")
 
     def atualizar(self, *_a) -> None:
         c = self.c

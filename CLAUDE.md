@@ -103,7 +103,9 @@ There is no linter or formatter configured. `tests/conftest.py` puts the repo ro
 - `main_window.py` has one tab per plugin.
 - `overlay.py` is a single always-on-top window with one tab per plugin panel, opacity control and a "clique atravessa" (click-through) mode.
 - `settings_dialog.py` includes the plugin config panels and hotkey capture.
-- The theme is in `theme/scifi.qss`, with the `CORES` palette in `theme/__init__.py`.
+- The theme follows the RSI look (Roberts Space Industries): `theme/scifi.qss` plus the `RSI` tokens and the `CORES` names in `theme/__init__.py`. No `border-radius` anywhere. QSS has no `clip-path`, so chamfered corners, corner brackets, the chamfered main tab bar, cockpit toggles (`ChaveTatica`, a QCheckBox), the segmented hold bar, KPI cards and the 32 px background grid are painted in `widgets/rsi.py`. Reuse those instead of styling shapes in QSS.
+- Fonts: titles use the first installed of Rajdhani/Orbitron/Chakra Petch/Bahnschrift, numbers JetBrains Mono/Fira Code/Cascadia Mono/Consolas, text Inter/Segoe UI. Use `fonte_titulo()`/`fonte_mono()` (UPPERCASE text for titles). `.ttf`/`.otf` files dropped in `theme/fontes/` are loaded at startup. The `*` QSS rule sets no `font-family` on purpose, so `setFont` keeps working.
+- The header telemetry (UEX API status, price/terminal counts, system) comes from the `hub.telemetria` event, a dict merged by `HubApp` (`estado`: `online`/`sincronizando`/`offline`, `precos`, `terminais`, `sistema`). `comercio` publishes it.
 - `widgets/campos.py` installs an app-wide focus filter (`FiltroDicas`). It hides hint texts while a field has focus and restores them when the user leaves without typing, so no field needs its own handling. It covers:
   - `placeholderText` in line edits and plain-text edits.
   - Editable combos whose current item is a hint option: empty data (`None`, `""` or `0`) and text starting with `—` or `(`, such as `"— nenhuma —"`. Follow that convention for new "nothing selected" options.

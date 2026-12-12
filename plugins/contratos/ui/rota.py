@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 COLUNAS = ["", N_("Tipo"), N_("Carga"), N_("Local"), N_("Contrato")]
 ESCOLHA = N_("— escolha o local —")
-COR_ALERTA = "#f5a623"
+COR_ALERTA = "#F59E0B"
 
 
 def _combo_locais(locais: list[Local], vazio: str) -> QComboBox:
@@ -54,9 +54,9 @@ def html_rota(rota: Rota, compacto: bool = False) -> str:
     partes = []
     for n, t in enumerate(rota.trechos, 1):
         dist = "" if t.distancia is None else f" <span style='color:{COR_SUAVE}'>· {t.distancia:g} Gm</span>"
-        partes.append(f"<div style='margin-top:4px;'><b style='color:#35c8f5'>{n}. {html.escape(t.local.rotulo)}</b>{dist}</div>")
+        partes.append(f"<div style='margin-top:4px;'><b style='color:#4CC9F0'>{n}. {html.escape(t.local.rotulo)}</b>{dist}</div>")
         for p in t.paradas:
-            cor = COR_ALERTA if p.tipo == COLETA else "#d6e6f2"
+            cor = COR_ALERTA if p.tipo == COLETA else "#E6EDF3"
             contrato = "" if compacto else f" <span style='color:{COR_SUAVE}'>· {html.escape(p.contrato)}</span>"
             partes.append(f"<div style='color:{cor}; margin-left:14px;'>▸ {html.escape(p.descricao)}{contrato}</div>")
     total = ""
@@ -223,6 +223,6 @@ class PainelRota(QWidget):
     def _ao_rota(self, resultado) -> None:
         self.botao_calcular.setEnabled(True)
         if isinstance(resultado, Exception):
-            self.resultado.setText(f"<span style='color:#ff5c5c'>{tr('Não foi possível calcular: {erro}', erro=html.escape(str(resultado)))}</span>")
+            self.resultado.setText(f"<span style='color:#EF4444'>{tr('Não foi possível calcular: {erro}', erro=html.escape(str(resultado)))}</span>")
             return
         self.resultado.setText(html_rota(resultado))
