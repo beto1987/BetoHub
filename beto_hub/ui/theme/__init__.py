@@ -82,10 +82,16 @@ def _escolher(preferidas: tuple[str, ...]) -> str:
     return QApplication.font().family()
 
 
+def _px(pt: float) -> int:
+    """Pontos -> pixels a 96 DPI. Em pixels, como no QSS, o tamanho não depende do DPI
+    informado pela tela (o Qt já escala para monitores de alta densidade)."""
+    return max(1, round(pt * 4 / 3))
+
+
 def fonte_titulo(pt: float = 10, peso: QFont.Weight = QFont.DemiBold, espaco: float = 14) -> QFont:
     """Fonte de cabeçalhos/botões (use texto em MAIÚSCULAS). ``espaco`` em % do tamanho."""
     f = QFont(FONTES["titulo"])
-    f.setPointSizeF(pt)
+    f.setPixelSize(_px(pt))
     f.setWeight(peso)
     f.setLetterSpacing(QFont.PercentageSpacing, 100 + espaco)
     return f
@@ -94,10 +100,11 @@ def fonte_titulo(pt: float = 10, peso: QFont.Weight = QFont.DemiBold, espaco: fl
 def fonte_mono(pt: float = 9.5, negrito: bool = False) -> QFont:
     """Fonte de números, preços, SCU e atalhos (algarismos de largura fixa)."""
     f = QFont(FONTES["mono"])
-    f.setPointSizeF(pt)
+    f.setPixelSize(_px(pt))
     f.setStyleHint(QFont.Monospace)
-    if negrito:
-        f.setWeight(QFont.Bold)
+    # Peso sempre explícito: sem isso o QPainter herda o do widget (ex.: semibold do
+    # botão) e o texto sai mais largo do que o medido com QFontMetrics.
+    f.setWeight(QFont.Bold if negrito else QFont.Normal)
     return f
 
 

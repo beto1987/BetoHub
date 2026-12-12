@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QUrl, Qt
-from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QKeySequence
+from PySide6.QtCore import QSize, QUrl, Qt
+from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QTabWidget, QVBoxLayout, QWidget,
 )
@@ -64,7 +64,7 @@ class JanelaPrincipal(QMainWindow):
         linha.setContentsMargins(16, 8, 14, 8)
         linha.setSpacing(12)
 
-        linha.addWidget(EmblemaRSI(38))
+        linha.addWidget(self._criar_logotipo())
         titulo = QLabel("STAR CITIZEN <span style='color:#4A5B6E'>//</span> "
                         "<span style='color:#4CC9F0'>STARHUB</span>")
         titulo.setObjectName("CabecalhoTitulo")
@@ -89,6 +89,17 @@ class JanelaPrincipal(QMainWindow):
         linha.addWidget(self.botao_overlay)
         linha.addWidget(botao_config)
         return cab
+
+    @staticmethod
+    def _criar_logotipo() -> QWidget:
+        """O radar do ícone do app; o emblema hexagonal só se o ícone faltar."""
+        arquivo = paths.pasta_tema() / "icone.ico"
+        if not arquivo.exists():
+            return EmblemaRSI(38)
+        logo = QLabel()
+        logo.setFixedSize(40, 40)
+        logo.setPixmap(QIcon(str(arquivo)).pixmap(QSize(40, 40)))  # escolhe o tamanho certo do .ico (e o DPI)
+        return logo
 
     def _criar_telemetria_menu(self) -> None:
         """Lado direito da barra de sistema: status da API UEX e universo."""

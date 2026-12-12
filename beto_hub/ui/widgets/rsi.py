@@ -118,7 +118,7 @@ class BotaoChanfrado(QPushButton):
         if self.icone:
             largura += 22
         if self.etiqueta:
-            largura += QFontMetrics(fonte_mono(8)).horizontalAdvance(self.etiqueta) + 22
+            largura += QFontMetrics(fonte_mono(8)).horizontalAdvance(self.etiqueta) + 28
         return QSize(largura, self.altura)
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
@@ -169,7 +169,7 @@ class BotaoChanfrado(QPushButton):
         if self.etiqueta:
             f = fonte_mono(8)
             p.setFont(f)
-            largura_etq = QFontMetrics(f).horizontalAdvance(self.etiqueta) + 12
+            largura_etq = QFontMetrics(f).horizontalAdvance(self.etiqueta) + 18
             caixa = QRectF(r.right() - 10 - largura_etq, r.center().y() - 9, largura_etq, 18)
             p.setPen(QPen(_cor("borda_viva"), 1))
             p.setBrush(_cor("fundo"))
